@@ -17,7 +17,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   // Define services
-  final _weatherService = WeatherService('YOUR_API_KEY');
+  final _weatherService = WeatherService();
   final _locationSetvice = LocationService();
   // Define used variables
   bool _isLoading = true; // Flag to control UI visibility

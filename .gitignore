@@ -33,6 +33,11 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Environment files (contains API keys)
+.env
+.env.*
+
+/docs/
 # Symbolication related
 app.*.symbols
 
