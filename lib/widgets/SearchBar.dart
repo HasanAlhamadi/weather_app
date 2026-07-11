@@ -34,24 +34,24 @@ class _SearchbarState extends State<Searchbar> {
         onChanged: (value) {
           widget.onCityNameChanged(value);
         },
-        style: TextStyle(color: colors.surface),
+        style: TextStyle(color: colors.onSurface),
         textInputAction: TextInputAction.search,
         onSubmitted: (value) => widget.fetchWeather(),
         decoration: InputDecoration(
-          suffix: Icon(Icons.search, color: colors.surface),
-          hintStyle: TextStyle(color: colors.surface),
+          suffix: Icon(Icons.search, color: colors.onSurface),
+          hintStyle: TextStyle(color: colors.onSurface),
           hintText: 'SEARCH',
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.surface),
+            borderSide: BorderSide(color: colors.onSurface),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.surface),
+            borderSide: BorderSide(color: colors.onSurface),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.surface),
+            borderSide: BorderSide(color: colors.onSurface),
           ),
         ),
       ),

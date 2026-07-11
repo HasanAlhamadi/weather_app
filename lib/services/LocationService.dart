@@ -19,12 +19,14 @@ class LocationService {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           throw Exception(
-              'Location permissions are denied. Please enable them in app settings.');
+            'Location permissions are denied. Please enable them in app settings.',
+          );
         }
         break;
       case LocationPermission.deniedForever:
         throw Exception(
-            'Location permissions are permanently denied. App cannot access location.');
+          'Location permissions are permanently denied. App cannot access location.',
+        );
       case LocationPermission.unableToDetermine:
         throw Exception('Unable to determine.');
       case LocationPermission.always:
@@ -35,7 +37,8 @@ class LocationService {
     // When we reach here, permissions are granted and we can
     // continue accessing the position of the device which gives Coordinates.
     Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
+      desiredAccuracy: LocationAccuracy.high,
+    );
     return position;
 
     // when returning the city name it does sth wrong with the url

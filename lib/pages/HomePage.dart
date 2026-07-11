@@ -4,6 +4,7 @@ import 'package:weather_app/models/ForecastWeatherModel.dart';
 import 'package:weather_app/models/WeatherModel.dart';
 import 'package:weather_app/services/LocationService.dart';
 import 'package:weather_app/services/WeatherService.dart';
+import 'package:weather_app/state/weather_state.dart';
 import 'package:weather_app/widgets/ForecastWeatherInfo.dart';
 import 'package:weather_app/widgets/SearchBar.dart';
 import 'package:weather_app/widgets/WeatherInfo.dart';
@@ -16,71 +17,45 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // Define services
+  // Services
   final _weatherService = WeatherService();
-  final _locationSetvice = LocationService();
-  // Define used variables
-  bool _isLoading = true; // Flag to control UI visibility
-  late Position _position;
-  Weather? _weather; // Object for the current Weahter
-  List<ForecastWeather>? _forecastWeathers; // Objects list for the forecast
-  String? _cityName; // Store entered city name by the updateCityName function
+  final _locationService = LocationService();
 
-  // Callback function to get the city name for the search bar
+  // Single source of truth — replaces _isLoading, _weather, _forecastWeathers
+  WeatherState _state = const WeatherLoading();
+
+  // Transient data (not part of UI state)
+  String? _cityName;
+  late Position _position;
+
   void _updateCityName(String cityName) {
     _cityName = cityName;
   }
 
-  // Fetch the weather data
   Future<void> _fetchWeather() async {
+    // Enter loading state
+    setState(() => _state = const WeatherLoading());
+
     try {
-      // this if condition to make the city location the default
+      final Weather weather;
+      final List<ForecastWeather> forecast;
+
       if (_cityName == null || _cityName!.isEmpty) {
-        // Get current city
-        _position = await _locationSetvice.getCurrentLocation();
-        // Get current weather from the city coordinate
-        final Weather weather = await _weatherService.getCurrentWeather(
-          _position,
-        );
-        // Get the forecast weather for the same city
-        final List<ForecastWeather> forecastWeathers = await _weatherService
-            .getForecastWeather(_position);
-        setState(() {
-          _weather = weather;
-          _forecastWeathers = forecastWeathers;
-          _isLoading = false; // Data fetched, set loading to false
-        });
+        _position = await _locationService.getCurrentLocation();
+        weather = await _weatherService.getCurrentWeather(_position);
+        forecast = await _weatherService.getForecastWeather(_position);
       } else {
-        // Get current weather from the city name
-        final Weather weather = await _weatherService.getCurrentWeather(
-          _cityName,
-        );
-        // Get the forecast weather for the same city
-        final List<ForecastWeather> forecastWeathers = await _weatherService
-            .getForecastWeather(_cityName);
-        setState(() {
-          _weather = weather;
-          // empty city name so when seraching again empty shows the current location
-          _cityName = null;
-          _forecastWeathers = forecastWeathers;
-        });
+        weather = await _weatherService.getCurrentWeather(_cityName);
+        forecast = await _weatherService.getForecastWeather(_cityName);
+        _cityName = null; // Reset so next empty search uses GPS
       }
+
+      setState(() {
+        _state = WeatherLoaded(current: weather, forecast: forecast);
+      });
     } catch (e) {
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Error'),
-            content: Text(e.toString()),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-        );
-      }
+      // Enter error state — UI handles display, no popup needed
+      setState(() => _state = WeatherError(e.toString()));
     }
   }
 
@@ -92,38 +67,87 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    // Pull the ColorScheme once — every widget below derives from this.
+    // colors.surface, colors.primary, etc. all come from main.dart's ThemeData.
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      body: Center(
-        child: _isLoading
-            ? const CircularProgressIndicator() // Show loading indicator
-            : Column(
-                // mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Searchbar(
-                    onCityNameChanged: _updateCityName,
-                    fetchWeather: _fetchWeather,
-                  ),
-                  Divider(
-                    color: colorScheme.surface,
-                    height: 10,
-                    thickness: 1,
-                    indent: 20,
-                    endIndent: 20,
-                  ),
-                  Weatherinfo(weather: _weather!),
-                  Divider(
-                    color: colorScheme.surface,
-                    height: 10,
-                    thickness: 1,
-                    indent: 20,
-                    endIndent: 20,
-                  ),
-                  Forecastweatherinfo(forecastWeathers: _forecastWeathers),
-                ],
-              ),
-      ),
+      // ── Dart 3 exhaustive switch over sealed class ──────────────
+      // The compiler guarantees EVERY WeatherState subtype is handled.
+      // Forget one → compile error. Add a new subtype later → every
+      // switch in the codebase must handle it or won't compile.
+      //
+      // Destructuring syntax `WeatherLoaded(:final current, :final forecast)`
+      // extracts fields WITHOUT null checks — the sealed class guarantees
+      // they exist when you're in that branch.
+      body: switch (_state) {
+        // ── Loading ───────────────────────────────────────────────
+        // CircularProgressIndicator auto-colors itself from
+        // colorScheme.primary — no explicit color needed.
+        WeatherLoading() => const Center(child: CircularProgressIndicator()),
+
+        // ── Success: weather data available ───────────────────────
+        // `current` and `forecast` are non-nullable here — the sealed
+        // class enforces that WeatherLoaded always carries real data.
+        WeatherLoaded(:final current, :final forecast) => Column(
+          children: [
+            Searchbar(
+              onCityNameChanged: _updateCityName,
+              fetchWeather: _fetchWeather,
+            ),
+            // onSurface = light in dark mode (content color on surfaces)
+            Divider(
+              color: colors.onSurface,
+              height: 10,
+              thickness: 1,
+              indent: 20,
+              endIndent: 20,
+            ),
+            Weatherinfo(weather: current),
+            Divider(
+              color: colors.onSurface,
+              height: 10,
+              thickness: 1,
+              indent: 20,
+              endIndent: 20,
+            ),
+            Forecastweatherinfo(forecastWeathers: forecast),
+          ],
+        ),
+
+        // ── Error: something went wrong ───────────────────────────
+        // ElevatedButton auto-colors from colorScheme.primary
+        // (background) and onPrimary (text/icon) — no style needed.
+        WeatherError(:final message) => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.cloud_off, size: 64, color: colors.tertiary),
+                const SizedBox(height: 16),
+                Text(
+                  'Unable to load weather',
+                  style: TextStyle(color: colors.primary, fontSize: 18),
+                ),
+                const SizedBox(height: 8),
+                // error color auto-filled by ColorScheme.dark — no need to define
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colors.error),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: _fetchWeather,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      },
     );
   }
 }
