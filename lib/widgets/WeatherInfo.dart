@@ -31,30 +31,23 @@ class Weatherinfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return ListTile(
       leading: // City name
       Text(
         weather.cityName,
-        style: const TextStyle(
-          color: Color.fromARGB(255, 0, 209, 245),
-          fontSize: 20,
-        ),
+        style: TextStyle(color: colors.primary, fontSize: 20),
       ),
       title: // Temperature in C
       Text(
         '${weather.temperature.round()}C',
-        style: const TextStyle(
-          color: Color.fromARGB(255, 197, 255, 240),
-          fontSize: 20,
-        ),
+        style: TextStyle(color: colors.secondary, fontSize: 20),
       ),
       subtitle: // Main condition
       Text(
         weather.mainCondition,
-        style: const TextStyle(
-          color: Color.fromARGB(255, 255, 242, 197),
-          fontSize: 20,
-        ),
+        style: TextStyle(color: colors.tertiary, fontSize: 20),
       ),
       trailing: // Weather animation
       SizedBox(

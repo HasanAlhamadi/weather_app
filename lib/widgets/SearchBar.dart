@@ -25,6 +25,8 @@ class _SearchbarState extends State<Searchbar> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.only(top: 70, left: 20, right: 20, bottom: 20),
       child: TextField(
@@ -32,24 +34,24 @@ class _SearchbarState extends State<Searchbar> {
         onChanged: (value) {
           widget.onCityNameChanged(value);
         },
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: colors.surface),
         textInputAction: TextInputAction.search,
         onSubmitted: (value) => widget.fetchWeather(),
         decoration: InputDecoration(
-          suffix: const Icon(Icons.search, color: Colors.white),
-          hintStyle: const TextStyle(color: Colors.white),
+          suffix: Icon(Icons.search, color: colors.surface),
+          hintStyle: TextStyle(color: colors.surface),
           hintText: 'SEARCH',
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Colors.white),
+            borderSide: BorderSide(color: colors.surface),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Colors.white),
+            borderSide: BorderSide(color: colors.surface),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Colors.white),
+            borderSide: BorderSide(color: colors.surface),
           ),
         ),
       ),

@@ -92,8 +92,9 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color.fromARGB(173, 71, 70, 70),
       body: Center(
         child: _isLoading
             ? const CircularProgressIndicator() // Show loading indicator
@@ -104,16 +105,16 @@ class _HomePageState extends State<HomePage> {
                     onCityNameChanged: _updateCityName,
                     fetchWeather: _fetchWeather,
                   ),
-                  const Divider(
-                    color: Colors.white,
+                  Divider(
+                    color: colorScheme.surface,
                     height: 10,
                     thickness: 1,
                     indent: 20,
                     endIndent: 20,
                   ),
                   Weatherinfo(weather: _weather!),
-                  const Divider(
-                    color: Colors.white,
+                  Divider(
+                    color: colorScheme.surface,
                     height: 10,
                     thickness: 1,
                     indent: 20,

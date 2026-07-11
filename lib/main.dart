@@ -13,6 +13,18 @@ class WeatherApi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: HomePage());
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color.fromARGB(173, 71, 70, 70),
+        colorScheme: const ColorScheme.dark(
+          primary: Color.fromARGB(255, 0, 209, 245),
+          secondary: Color.fromARGB(255, 197, 255, 240),
+          tertiary: Color.fromARGB(255, 255, 242, 197),
+        ),
+      ),
+      home: const HomePage(),
+    );
   }
 }

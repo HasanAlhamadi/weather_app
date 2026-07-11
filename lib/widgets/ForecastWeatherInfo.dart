@@ -23,26 +23,28 @@ class Forecastweatherinfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Flexible(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: SfCartesianChart(
-          title: const ChartTitle(
+          title: ChartTitle(
             text: "Forecast Weather",
-            textStyle: TextStyle(color: Color.fromARGB(255, 0, 209, 245)),
+            textStyle: TextStyle(color: colors.primary),
           ),
-          primaryXAxis: const CategoryAxis(
-            labelStyle: TextStyle(color: Color.fromARGB(255, 197, 255, 240)),
+          primaryXAxis: CategoryAxis(
+            labelStyle: TextStyle(color: colors.secondary),
             title: AxisTitle(
               text: "Days",
-              textStyle: TextStyle(color: Color.fromARGB(255, 255, 242, 197)),
+              textStyle: TextStyle(color: colors.tertiary),
             ),
           ),
-          primaryYAxis: const NumericAxis(
-            labelStyle: TextStyle(color: Color.fromARGB(255, 255, 242, 197)),
+          primaryYAxis: NumericAxis(
+            labelStyle: TextStyle(color: colors.tertiary),
             title: AxisTitle(
               text: "Temp °C",
-              textStyle: TextStyle(color: Color.fromARGB(255, 197, 255, 240)),
+              textStyle: TextStyle(color: colors.secondary),
             ),
           ),
           series: [
