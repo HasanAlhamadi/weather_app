@@ -111,7 +111,7 @@ class _HomePageState extends State<HomePage> {
                     indent: 20,
                     endIndent: 20,
                   ),
-                  Weatherinfo(weahter: _weather),
+                  Weatherinfo(weather: _weather!),
                   const Divider(
                     color: Colors.white,
                     height: 10,

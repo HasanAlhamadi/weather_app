@@ -17,8 +17,9 @@ class ForecastWeather {
     return day;
   }
 
-  ForecastWeather(
-      {required this.dateTime,
-      required this.temperature,
-      required this.mainCondition});
+  const ForecastWeather({
+    required this.dateTime,
+    required this.temperature,
+    required this.mainCondition,
+  });
 }

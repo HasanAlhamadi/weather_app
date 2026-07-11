@@ -1,12 +1,27 @@
 import 'package:flutter/material.dart';
 
-class Searchbar extends StatelessWidget {
-  Searchbar(
-      {super.key, required this.onCityNameChanged, required this.fetchWeather});
+class Searchbar extends StatefulWidget {
+  const Searchbar({
+    super.key,
+    required this.onCityNameChanged,
+    required this.fetchWeather,
+  });
 
-  final _cityNameController = TextEditingController();
   final Function(String) onCityNameChanged;
   final VoidCallback fetchWeather;
+
+  @override
+  State<Searchbar> createState() => _SearchbarState();
+}
+
+class _SearchbarState extends State<Searchbar> {
+  final _cityNameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _cityNameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,11 +30,11 @@ class Searchbar extends StatelessWidget {
       child: TextField(
         controller: _cityNameController,
         onChanged: (value) {
-          onCityNameChanged(value);
+          widget.onCityNameChanged(value);
         },
         style: const TextStyle(color: Colors.white),
         textInputAction: TextInputAction.search,
-        onSubmitted: (value) => fetchWeather(),
+        onSubmitted: (value) => widget.fetchWeather(),
         decoration: InputDecoration(
           suffix: const Icon(Icons.search, color: Colors.white),
           hintStyle: const TextStyle(color: Colors.white),
