@@ -27,31 +27,42 @@ class _SearchbarState extends State<Searchbar> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.only(top: 70, left: 20, right: 20, bottom: 20),
-      child: TextField(
-        controller: _cityNameController,
-        onChanged: (value) {
-          widget.onCityNameChanged(value);
-        },
-        style: TextStyle(color: colors.onSurface),
-        textInputAction: TextInputAction.search,
-        onSubmitted: (value) => widget.fetchWeather(),
-        decoration: InputDecoration(
-          suffix: Icon(Icons.search, color: colors.onSurface),
-          hintStyle: TextStyle(color: colors.onSurface),
-          hintText: 'SEARCH',
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.onSurface),
+    // On wide screens, constrain the search bar width and center it
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: 70,
+            left: 20,
+            right: 20,
+            bottom: 20,
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.onSurface),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: colors.onSurface),
+          child: TextField(
+            controller: _cityNameController,
+            onChanged: (value) {
+              widget.onCityNameChanged(value);
+            },
+            style: TextStyle(color: colors.onSurface),
+            textInputAction: TextInputAction.search,
+            onSubmitted: (value) => widget.fetchWeather(),
+            decoration: InputDecoration(
+              suffix: Icon(Icons.search, color: colors.onSurface),
+              hintStyle: TextStyle(color: colors.onSurface),
+              hintText: 'SEARCH',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: colors.onSurface),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: colors.onSurface),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: colors.onSurface),
+              ),
+            ),
           ),
         ),
       ),

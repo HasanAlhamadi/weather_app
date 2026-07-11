@@ -25,43 +25,41 @@ class Forecastweatherinfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Flexible(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: SfCartesianChart(
-          title: ChartTitle(
-            text: "Forecast Weather",
-            textStyle: TextStyle(color: colors.primary),
-          ),
-          primaryXAxis: CategoryAxis(
-            labelStyle: TextStyle(color: colors.secondary),
-            title: AxisTitle(
-              text: "Days",
-              textStyle: TextStyle(color: colors.tertiary),
-            ),
-          ),
-          primaryYAxis: NumericAxis(
-            labelStyle: TextStyle(color: colors.tertiary),
-            title: AxisTitle(
-              text: "Temp °C",
-              textStyle: TextStyle(color: colors.secondary),
-            ),
-          ),
-          series: [
-            ColumnSeries<ForecastWeather, String>(
-              dataSource: filterForecastByTime(),
-              xValueMapper: (ForecastWeather forecastWeather, _) =>
-                  forecastWeather.formattedDateTime,
-              yValueMapper: (ForecastWeather forecastWeather, _) =>
-                  forecastWeather.temperature,
-              dataLabelSettings: const DataLabelSettings(
-                isVisible: true,
-                labelAlignment: ChartDataLabelAlignment.middle,
-                overflowMode: OverflowMode.hide,
-              ),
-            ),
-          ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: SfCartesianChart(
+        title: ChartTitle(
+          text: "Forecast Weather",
+          textStyle: TextStyle(color: colors.primary),
         ),
+        primaryXAxis: CategoryAxis(
+          labelStyle: TextStyle(color: colors.secondary),
+          title: AxisTitle(
+            text: "Days",
+            textStyle: TextStyle(color: colors.tertiary),
+          ),
+        ),
+        primaryYAxis: NumericAxis(
+          labelStyle: TextStyle(color: colors.tertiary),
+          title: AxisTitle(
+            text: "Temp °C",
+            textStyle: TextStyle(color: colors.secondary),
+          ),
+        ),
+        series: [
+          ColumnSeries<ForecastWeather, String>(
+            dataSource: filterForecastByTime(),
+            xValueMapper: (ForecastWeather forecastWeather, _) =>
+                forecastWeather.formattedDateTime,
+            yValueMapper: (ForecastWeather forecastWeather, _) =>
+                forecastWeather.temperature,
+            dataLabelSettings: const DataLabelSettings(
+              isVisible: true,
+              labelAlignment: ChartDataLabelAlignment.middle,
+              overflowMode: OverflowMode.hide,
+            ),
+          ),
+        ],
       ),
     );
   }

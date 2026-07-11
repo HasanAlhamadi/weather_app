@@ -65,31 +65,59 @@ class _HomePageState extends State<HomePage> {
     _fetchWeather();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // Pull the ColorScheme once — every widget below derives from this.
-    // colors.surface, colors.primary, etc. all come from main.dart's ThemeData.
+  /// Builds the weather content. Extracted so LayoutBuilder can call it
+  /// for both small and wide layouts without duplicating code.
+  Widget _buildWeatherContent(Weather current, List<ForecastWeather> forecast) {
     final colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      // ── Dart 3 exhaustive switch over sealed class ──────────────
-      // The compiler guarantees EVERY WeatherState subtype is handled.
-      // Forget one → compile error. Add a new subtype later → every
-      // switch in the codebase must handle it or won't compile.
-      //
-      // Destructuring syntax `WeatherLoaded(:final current, :final forecast)`
-      // extracts fields WITHOUT null checks — the sealed class guarantees
-      // they exist when you're in that branch.
-      body: switch (_state) {
-        // ── Loading ───────────────────────────────────────────────
-        // CircularProgressIndicator auto-colors itself from
-        // colorScheme.primary — no explicit color needed.
-        WeatherLoading() => const Center(child: CircularProgressIndicator()),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 600dp = standard Material Design tablet/wide breakpoint
+        final bool isWide = constraints.maxWidth >= 600;
 
-        // ── Success: weather data available ───────────────────────
-        // `current` and `forecast` are non-nullable here — the sealed
-        // class enforces that WeatherLoaded always carries real data.
-        WeatherLoaded(:final current, :final forecast) => Column(
+        if (isWide) {
+          // ── Wide layout: SearchBar top, Weather + Forecast side-by-side ──
+          return Column(
+            children: [
+              Searchbar(
+                onCityNameChanged: _updateCityName,
+                fetchWeather: _fetchWeather,
+              ),
+              Divider(
+                color: colors.onSurface,
+                height: 1,
+                thickness: 1,
+                indent: 20,
+                endIndent: 20,
+              ),
+              Expanded(
+                child: Row(
+                  children: [
+                    // Weather card — takes ~40% of width
+                    Expanded(
+                      flex: 2,
+                      child: Center(child: Weatherinfo(weather: current)),
+                    ),
+                    // Vertical divider between panels
+                    VerticalDivider(
+                      color: colors.onSurface.withAlpha(80),
+                      width: 1,
+                      thickness: 1,
+                    ),
+                    // Forecast chart — takes ~60% of width
+                    Expanded(
+                      flex: 3,
+                      child: Forecastweatherinfo(forecastWeathers: forecast),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+
+        // ── Small layout: everything stacked vertically ──
+        return Column(
           children: [
             Searchbar(
               onCityNameChanged: _updateCityName,
@@ -111,8 +139,39 @@ class _HomePageState extends State<HomePage> {
               indent: 20,
               endIndent: 20,
             ),
-            Forecastweatherinfo(forecastWeathers: forecast),
+            // Let the chart fill remaining vertical space
+            Expanded(child: Forecastweatherinfo(forecastWeathers: forecast)),
           ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      // ── Dart 3 exhaustive switch over sealed class ──────────────
+      // The compiler guarantees EVERY WeatherState subtype is handled.
+      // Forget one → compile error. Add a new subtype later → every
+      // switch in the codebase must handle it or won't compile.
+      //
+      // Destructuring syntax `WeatherLoaded(:final current, :final forecast)`
+      // extracts fields WITHOUT null checks — the sealed class guarantees
+      // they exist when you're in that branch.
+      body: switch (_state) {
+        // ── Loading ───────────────────────────────────────────────
+        // CircularProgressIndicator auto-colors itself from
+        // colorScheme.primary — no explicit color needed.
+        WeatherLoading() => const Center(child: CircularProgressIndicator()),
+
+        // ── Success: weather data available ───────────────────────
+        // `current` and `forecast` are non-nullable here — the sealed
+        // class enforces that WeatherLoaded always carries real data.
+        WeatherLoaded(:final current, :final forecast) => _buildWeatherContent(
+          current,
+          forecast,
         ),
 
         // ── Error: something went wrong ───────────────────────────

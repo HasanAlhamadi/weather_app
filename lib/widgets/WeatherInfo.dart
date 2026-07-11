@@ -33,25 +33,57 @@ class Weatherinfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return ListTile(
-      leading: // City name
-      Text(
-        weather.cityName,
-        style: TextStyle(color: colors.primary, fontSize: 20),
+    return Card(
+      color: colors.surface.withAlpha(80),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.primary.withAlpha(60)),
       ),
-      title: // Temperature in C
-      Text(
-        '${weather.temperature.round()}C',
-        style: TextStyle(color: colors.secondary, fontSize: 20),
-      ),
-      subtitle: // Main condition
-      Text(
-        weather.mainCondition,
-        style: TextStyle(color: colors.tertiary, fontSize: 20),
-      ),
-      trailing: // Weather animation
-      SizedBox(
-        child: Lottie.asset(_getWeatherAnimation(weather.mainCondition)),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            // ── City / Temp / Condition ──
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    weather.cityName,
+                    style: TextStyle(
+                      color: colors.primary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${weather.temperature.round()}°C',
+                    style: TextStyle(
+                      color: colors.secondary,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w300,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    weather.mainCondition,
+                    style: TextStyle(color: colors.tertiary, fontSize: 18),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Weather animation ──
+            SizedBox(
+              width: 120,
+              height: 120,
+              child: Lottie.asset(_getWeatherAnimation(weather.mainCondition)),
+            ),
+          ],
+        ),
       ),
     );
   }
